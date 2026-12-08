@@ -1,0 +1,805 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Le téléphone de votre pizzeria, décroché pendant le rush</title>
+<meta name="description" content="Un assistant vocal décroche pour votre pizzeria, prend la commande, répond aux questions et vous l'envoie. Écoutez un vrai appel. Paris et petite couronne.">
+<meta name="theme-color" content="#F2F4F0" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#121813" media="(prefers-color-scheme: dark)">
+
+<!-- Partage (WhatsApp, Facebook) -->
+<meta property="og:type" content="website">
+<meta property="og:locale" content="fr_FR">
+<meta property="og:title" content="Votre téléphone sonne en plein rush ? Plus jamais une commande ratée.">
+<meta property="og:description" content="Écoutez l'assistant vocal prendre une vraie commande de pizzas, de A à Z.">
+<!-- IMAGE: og-image.jpg, 1200 x 630 : le ticket de commande de la page sur fond vert basilic, titre en gros. -->
+<meta property="og:image" content="og-image.jpg">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Instrument+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;600&display=swap">
+
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {"@type": "Question", "name": "Mes clients sauront que c'est une IA ?",
+     "acceptedAnswer": {"@type": "Answer", "text": "Oui. Il se présente dès la première phrase comme l'assistant vocal du restaurant. La loi l'exige, et un client préfère un assistant qui décroche à un téléphone qui sonne dans le vide."}},
+    {"@type": "Question", "name": "Et s'il ne comprend pas ?",
+     "acceptedAnswer": {"@type": "Answer", "text": "Il fait répéter, comme vous le feriez. S'il reste bloqué, l'appel vous est transféré."}},
+    {"@type": "Question", "name": "Je dois changer de numéro ?",
+     "acceptedAnswer": {"@type": "Answer", "text": "Non. Vous renvoyez vos appels vers l'assistant quand vous le décidez : seulement pendant le rush, ou toute la soirée."}},
+    {"@type": "Question", "name": "Combien ça coûte ?",
+     "acceptedAnswer": {"@type": "Answer", "text": "À partir de 89 euros par mois, sans engagement. Le prix exact dépend du nombre d'appels que reçoit votre restaurant."}}
+  ]
+}
+</script>
+
+<style>
+/* ---------- Couleurs : clair par défaut, sombre selon le téléphone ---------- */
+:root {
+  --ground: #F2F4F0;      /* farine, légèrement verte */
+  --surface: #FFFFFF;
+  --ink: #16201A;         /* noir basilic */
+  --muted: #56625A;
+  --line: #D6DDD6;
+  --accent: #1D7A4A;      /* basilic : réservé aux boutons */
+  --accent-ink: #FFFFFF;
+  --accent-hover: #166339;
+  --sauce: #C8402B;       /* tomate : seulement sur le ticket */
+  --paper: #FFFFFF;
+  --paper-ink: #1B1B1B;
+  --paper-edge: #E4E4E0;
+  --shadow: 0 1px 0 rgba(22,32,26,.04), 0 18px 40px -18px rgba(22,32,26,.28);
+  --radius: 14px;
+  --font-display: "Bricolage Grotesque", "Arial Narrow", system-ui, sans-serif;
+  --font-body: "Instrument Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Consolas, monospace;
+  color-scheme: light dark;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --ground: #121813;
+    --surface: #1A221C;
+    --ink: #EDF1EC;
+    --muted: #A3AFA6;
+    --line: #2C372F;
+    --accent: #3FB574;
+    --accent-ink: #0B140E;
+    --accent-hover: #5CC78A;
+    --sauce: #E8634C;
+    --paper: #F4F3EF;
+    --paper-ink: #1B1B1B;
+    --paper-edge: #D9D8D2;
+    --shadow: 0 18px 40px -18px rgba(0,0,0,.7);
+  }
+}
+:root[data-theme="dark"] {
+  --ground: #121813;
+  --surface: #1A221C;
+  --ink: #EDF1EC;
+  --muted: #A3AFA6;
+  --line: #2C372F;
+  --accent: #3FB574;
+  --accent-ink: #0B140E;
+  --accent-hover: #5CC78A;
+  --sauce: #E8634C;
+  --paper: #F4F3EF;
+  --paper-ink: #1B1B1B;
+  --paper-edge: #D9D8D2;
+  --shadow: 0 18px 40px -18px rgba(0,0,0,.7);
+}
+
+/* ---------- Base ---------- */
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; }
+body {
+  margin: 0;
+  background: var(--ground);
+  color: var(--ink);
+  font: 400 1.0625rem/1.6 var(--font-body);
+  -webkit-font-smoothing: antialiased;
+}
+img, svg { display: block; max-width: 100%; }
+a { color: inherit; }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; border-radius: 6px; }
+h1, h2, h3 { font-family: var(--font-display); line-height: 1.08; letter-spacing: -0.015em; text-wrap: balance; margin: 0; }
+h2 { font-size: clamp(1.75rem, 1.2rem + 2.4vw, 2.6rem); font-weight: 800; }
+h3 { font-size: 1.2rem; font-weight: 600; letter-spacing: 0; }
+p { margin: 0; }
+
+.wrap { width: min(1080px, 100% - 2.5rem); margin-inline: auto; }
+.narrow { width: min(680px, 100% - 2.5rem); margin-inline: auto; }
+section { padding-block: clamp(3.5rem, 8vw, 6rem); }
+.section-head { display: grid; gap: .75rem; margin-bottom: 2rem; }
+.lead { color: var(--muted); font-size: 1.0625rem; max-width: 60ch; }
+.label {
+  font: 600 .78rem/1 var(--font-body);
+  letter-spacing: .09em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+/* ---------- Boutons ---------- */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: .55rem;
+  min-height: 56px; padding: 0 1.6rem;
+  border: 0; border-radius: 999px;
+  background: var(--accent); color: var(--accent-ink);
+  font: 600 1.0625rem/1 var(--font-body);
+  text-decoration: none; cursor: pointer;
+  transition: background-color .15s ease, transform .15s ease;
+}
+.btn:hover { background: var(--accent-hover); }
+.btn:active { transform: translateY(1px); }
+.btn-wide { width: 100%; }
+.link-quiet {
+  display: inline-flex; align-items: center; gap: .45rem;
+  color: var(--ink); font-weight: 500;
+  text-decoration: underline; text-decoration-color: var(--line); text-underline-offset: 4px; text-decoration-thickness: 2px;
+}
+.link-quiet:hover { text-decoration-color: var(--accent); }
+.wa-icon { width: 18px; height: 18px; flex: none; }
+
+/* ---------- 1. Premier écran ---------- */
+.hero { padding-block: 1.5rem 3rem; }
+.brand { display: flex; align-items: center; gap: .5rem; font: 600 1rem/1 var(--font-display); }
+.brand-dot { width: 10px; height: 10px; border-radius: 50%; background: var(--accent); }
+.hero-grid { display: grid; gap: 2.25rem; margin-top: 2rem; align-items: center; }
+.hero-copy { display: grid; gap: 1.1rem; }
+.hero h1 { font-size: clamp(2.2rem, 1.4rem + 4.2vw, 4rem); font-weight: 800; }
+.hero h1 .turn { display: block; color: var(--accent); }
+.hero .sub { font-size: 1.125rem; color: var(--muted); max-width: 46ch; }
+.hero-actions { display: grid; gap: .9rem; justify-items: start; margin-top: .4rem; }
+.hero-proof { display: flex; align-items: center; gap: .6rem; font-size: .95rem; color: var(--muted); }
+.hero-proof a { font-weight: 600; color: var(--ink); }
+.pulse { width: 8px; height: 8px; border-radius: 50%; background: var(--sauce); flex: none; }
+
+/* Le ticket de commande : la commande réelle de l'appel ci-dessous */
+.ticket-stage { display: flex; justify-content: center; }
+.ticket {
+  position: relative;
+  width: min(320px, 100%);
+  background: var(--paper);
+  color: var(--paper-ink);
+  font: 400 .875rem/1.55 var(--font-mono);
+  padding: 1.25rem 1.25rem 1.6rem;
+  box-shadow: var(--shadow);
+  transform: rotate(-1.5deg);
+  animation: print .9s cubic-bezier(.2,.7,.2,1) both;
+}
+/* bord déchiré du papier thermique */
+.ticket::after {
+  content: ""; position: absolute; left: 0; right: 0; bottom: -9px; height: 10px;
+  background:
+    linear-gradient(-45deg, transparent 6px, var(--paper) 0) 0 0 / 12px 10px repeat-x,
+    linear-gradient(45deg, transparent 6px, var(--paper) 0) 6px 0 / 12px 10px repeat-x;
+}
+@keyframes print { from { transform: rotate(-1.5deg) translateY(-14px); clip-path: inset(0 0 35% 0); } to { transform: rotate(-1.5deg) translateY(0); clip-path: inset(0 0 -20px 0); } }
+.t-head { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; }
+.t-new { color: var(--sauce); font-weight: 600; letter-spacing: .06em; }
+.t-rule { border: 0; border-top: 1px dashed var(--paper-edge); margin: .7rem 0; }
+.t-row { display: flex; justify-content: space-between; gap: 1rem; font-variant-numeric: tabular-nums; }
+.t-row s { color: #8A8A85; }
+.t-note { color: #5E5E58; font-size: .8rem; }
+.t-total { font-weight: 600; font-size: 1rem; }
+.t-meta { display: grid; gap: .15rem; }
+.t-foot { margin-top: .8rem; text-align: center; font-size: .75rem; color: #5E5E58; letter-spacing: .04em; }
+
+/* ---------- 2. L'appel ---------- */
+.call { background: var(--surface); border-block: 1px solid var(--line); }
+.player {
+  display: grid; grid-template-columns: auto 1fr; gap: 1rem; align-items: center;
+  padding: 1rem; border: 1px solid var(--line); border-radius: var(--radius); background: var(--ground);
+}
+.play {
+  width: 64px; height: 64px; border-radius: 50%; border: 0; cursor: pointer;
+  background: var(--accent); color: var(--accent-ink);
+  display: grid; place-items: center;
+}
+.play:hover { background: var(--accent-hover); }
+.play svg { width: 26px; height: 26px; }
+.play .i-pause { display: none; }
+.player.is-playing .i-play { display: none; }
+.player.is-playing .i-pause { display: block; }
+.track { display: grid; gap: .5rem; min-width: 0; }
+.track-title { font-weight: 600; }
+.bar { position: relative; height: 8px; border-radius: 99px; background: var(--line); cursor: pointer; }
+.bar-fill { position: absolute; inset: 0 auto 0 0; width: 0; border-radius: inherit; background: var(--accent); }
+.bar-mark { position: absolute; top: -4px; width: 3px; height: 16px; border-radius: 2px; background: var(--sauce); }
+.track-meta { display: flex; justify-content: space-between; gap: 1rem; font: 400 .82rem/1.3 var(--font-mono); color: var(--muted); font-variant-numeric: tabular-nums; }
+.audio-missing { display: none; margin-top: .75rem; font-size: .9rem; color: var(--sauce); }
+.player.is-missing + .audio-missing { display: block; }
+
+.moments { display: grid; gap: .6rem; margin-top: 1.5rem; padding: 0; list-style: none; }
+.moments li { display: grid; grid-template-columns: 2.8rem 1fr; gap: .75rem; align-items: baseline; font-size: .98rem; }
+.moments button {
+  all: unset; cursor: pointer; font: 600 .85rem/1.6 var(--font-mono); color: var(--accent);
+  text-decoration: underline; text-underline-offset: 3px;
+}
+.moments button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; border-radius: 4px; }
+
+details.transcript { margin-top: 1.75rem; border-top: 1px solid var(--line); }
+details.transcript summary {
+  cursor: pointer; list-style: none; padding: 1rem 0; font-weight: 600;
+  display: flex; justify-content: space-between; align-items: center;
+}
+details.transcript summary::-webkit-details-marker { display: none; }
+details.transcript summary::after { content: "+"; font: 400 1.5rem/1 var(--font-mono); color: var(--muted); }
+details.transcript[open] summary::after { content: "−"; }
+.lines { display: grid; gap: .7rem; padding-bottom: 1rem; }
+.line { display: grid; grid-template-columns: 5.2rem 1fr; gap: .75rem; font-size: .96rem; }
+.who { font: 600 .75rem/1.9 var(--font-mono); text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
+.line.agent .who { color: var(--accent); }
+.line.hl p { background: color-mix(in srgb, var(--sauce) 14%, transparent); border-radius: 4px; padding: 0 .25rem; margin-inline: -.25rem; }
+.fine { font-size: .88rem; color: var(--muted); }
+
+.try { margin-top: 2rem; }
+.demo-card {
+  display: grid; gap: 1.1rem; padding: 1.5rem;
+  border: 2px solid var(--ink); border-radius: var(--radius); background: var(--surface);
+}
+.demo-text { display: grid; gap: .5rem; }
+.demo-text p:last-child { color: var(--muted); }
+.demo-btn { justify-self: start; }
+.demo-btn.is-live { background: var(--sauce); color: #fff; }
+.demo-status { font: 400 .85rem/1.4 var(--font-mono); color: var(--muted); font-variant-numeric: tabular-nums; }
+
+/* ---------- 3. Ce que ça change ---------- */
+.gains { display: grid; gap: 1.75rem; margin: 0; padding: 0; list-style: none; }
+.gains li { display: grid; gap: .45rem; padding-top: 1.1rem; border-top: 2px solid var(--ink); }
+.gains p { color: var(--muted); }
+
+/* ---------- 4. Comment ça marche ---------- */
+.steps { display: grid; gap: 1.25rem; margin: 0; padding: 0; list-style: none; counter-reset: step; }
+.steps li { display: grid; grid-template-columns: 2.5rem 1fr; gap: 1rem; align-items: start; counter-increment: step; }
+.steps li::before {
+  content: counter(step);
+  display: grid; place-items: center; width: 2.5rem; height: 2.5rem; border-radius: 50%;
+  border: 2px solid var(--ink); font: 800 1.05rem/1 var(--font-display);
+}
+.steps strong { display: block; margin-bottom: .15rem; }
+.steps p { color: var(--muted); }
+.aside { margin-top: 1.75rem; padding: 1rem 1.1rem; border-left: 3px solid var(--line); color: var(--muted); }
+
+/* ---------- 5. Tarif ---------- */
+.price-card {
+  display: grid; gap: 1.1rem; padding: 1.75rem 1.5rem;
+  background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius);
+}
+.price { font: 800 clamp(2.6rem, 2rem + 3vw, 3.4rem)/1 var(--font-display); letter-spacing: -0.02em; }
+.price small { font: 500 1rem/1 var(--font-body); color: var(--muted); letter-spacing: 0; }
+.price-list { display: grid; gap: .5rem; margin: 0; padding: 0; list-style: none; }
+.price-list li { display: flex; gap: .6rem; }
+.price-list li::before { content: "✓"; color: var(--accent); font-weight: 700; }
+.offer { padding: .85rem 1rem; border-radius: 10px; background: var(--ground); font-weight: 500; }
+
+/* ---------- 6. Questions ---------- */
+.faq details { border-top: 1px solid var(--line); }
+.faq details:last-child { border-bottom: 1px solid var(--line); }
+.faq summary {
+  cursor: pointer; list-style: none; padding: 1.1rem 0; font-weight: 600; font-size: 1.05rem;
+  display: flex; justify-content: space-between; gap: 1rem; align-items: center;
+}
+.faq summary::-webkit-details-marker { display: none; }
+.faq summary::after { content: "+"; font: 400 1.5rem/1 var(--font-mono); color: var(--muted); }
+.faq details[open] summary::after { content: "−"; }
+.faq details p { padding-bottom: 1.1rem; color: var(--muted); max-width: 62ch; }
+
+/* ---------- 7. Formulaire ---------- */
+.contact { background: var(--ink); color: var(--ground); }
+.contact .lead { color: color-mix(in srgb, var(--ground) 72%, transparent); }
+.contact h2 { color: var(--ground); }
+.form { display: grid; gap: 1rem; margin-top: 2rem; }
+.field { display: grid; gap: .35rem; }
+.field label { font-weight: 500; font-size: .95rem; }
+.field input {
+  min-height: 54px; padding: 0 1rem; border-radius: 10px;
+  border: 1px solid color-mix(in srgb, var(--ground) 25%, transparent);
+  background: color-mix(in srgb, var(--ground) 8%, transparent);
+  color: var(--ground); font: 400 1.0625rem/1 var(--font-body);
+}
+.field input::placeholder { color: color-mix(in srgb, var(--ground) 45%, transparent); }
+.field input:focus { outline: 3px solid var(--accent); outline-offset: 1px; border-color: transparent; }
+.contact .btn { margin-top: .4rem; }
+.contact .link-quiet { color: var(--ground); text-decoration-color: color-mix(in srgb, var(--ground) 35%, transparent); }
+.form-msg { min-height: 1.5rem; font-weight: 500; }
+.form-msg.ok { color: #7BDDA4; }
+.form-msg.err { color: #FF9C8A; }
+.reassure { font-size: .9rem; color: color-mix(in srgb, var(--ground) 65%, transparent); }
+.signature { display: grid; grid-template-columns: 56px 1fr; gap: 1rem; align-items: center; margin-top: 2.5rem; padding-top: 1.5rem; border-top: 1px solid color-mix(in srgb, var(--ground) 18%, transparent); }
+.avatar { width: 56px; height: 56px; border-radius: 50%; background: color-mix(in srgb, var(--ground) 18%, transparent); display: grid; place-items: center; font: 800 1.3rem/1 var(--font-display); }
+.signature p { color: color-mix(in srgb, var(--ground) 80%, transparent); }
+
+/* ---------- Pied de page ---------- */
+footer { padding-block: 2rem 6.5rem; font-size: .88rem; color: var(--muted); }
+footer .wrap { display: flex; flex-wrap: wrap; gap: .5rem 1.5rem; justify-content: space-between; }
+footer nav { display: flex; gap: 1.25rem; }
+
+/* ---------- Barre fixe en bas (mobile) ---------- */
+.sticky {
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 10;
+  padding: .75rem 1.25rem calc(.75rem + env(safe-area-inset-bottom));
+  background: color-mix(in srgb, var(--ground) 92%, transparent);
+  backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+  border-top: 1px solid var(--line);
+  transform: translateY(110%); transition: transform .25s ease;
+}
+.sticky.show { transform: none; }
+
+/* ---------- Grand écran ---------- */
+@media (min-width: 860px) {
+  .hero { padding-block: 2rem 5rem; }
+  .hero-grid { grid-template-columns: 1.25fr .9fr; gap: 3rem; margin-top: 3.5rem; }
+  .ticket { width: 330px; }
+  .gains { grid-template-columns: repeat(3, 1fr); gap: 2rem; }
+  .form { grid-template-columns: 1fr 1fr; }
+  .form .full { grid-column: 1 / -1; }
+  .sticky { display: none; }
+  footer { padding-bottom: 2rem; }
+}
+@media (max-width: 420px) {
+  .ticket { font-size: .82rem; }
+  .line { grid-template-columns: 1fr; gap: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+}
+</style>
+</head>
+<body>
+
+<!-- ============ 1. PREMIER ÉCRAN ============ -->
+<header class="hero">
+  <div class="wrap">
+    <div class="brand"><span class="brand-dot" aria-hidden="true"></span>Automatia<!-- À CONFIRMER : nom affiché --></div>
+
+    <div class="hero-grid">
+      <div class="hero-copy">
+        <p class="label">Pizzerias · Paris et petite couronne</p>
+        <h1>Votre téléphone sonne en plein rush ? <span class="turn">Plus jamais une commande ratée.</span></h1>
+        <p class="sub">Un assistant vocal décroche pour votre pizzeria, prend la commande, répond aux questions et vous l'envoie. Vous restez au four.</p>
+        <div class="hero-actions">
+          <a class="btn" href="#rappel" data-cta="hero">Être rappelé (2 min)</a>
+          <p class="hero-proof"><span class="pulse" aria-hidden="true"></span><span>Ne nous croyez pas : <a href="#appel" data-cta="ecouter">écoutez un vrai appel</a> (1 min 40).</span></p>
+        </div>
+      </div>
+
+      <!-- Le ticket reprend mot pour mot la commande de l'appel enregistré plus bas. -->
+      <div class="ticket-stage">
+        <div class="ticket" role="img" aria-label="Ticket de la commande prise par l'assistant : une Diavola, une 4 Fromages, deux Coca, livraison à Vincennes, 31 euros.">
+          <div class="t-head"><span class="t-new">NOUVELLE COMMANDE</span><span>21:14</span></div>
+          <hr class="t-rule">
+          <div class="t-meta">
+            <span>LIVRAISON · dans 40 min</span>
+            <span>Sofiane</span>
+            <span>20 av. de Paris, Vincennes</span>
+          </div>
+          <hr class="t-rule">
+          <div class="t-row"><s>1 Margherita</s><s>10,00</s></div>
+          <div class="t-row"><span>1 Diavola</span><span>13,00</span></div>
+          <div class="t-row"><span>1 4 Fromages</span><span>13,00</span></div>
+          <div class="t-row"><span>2 Coca 33 cl</span><span>5,00</span></div>
+          <p class="t-note">Allergies : aucune</p>
+          <p class="t-note">Paiement : à la livraison</p>
+          <hr class="t-rule">
+          <div class="t-row t-total"><span>TOTAL</span><span>31,00 €</span></div>
+          <p class="t-foot">PRIS PAR L'ASSISTANT · 1 MIN 42</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main>
+
+<!-- ============ 2. L'APPEL (la preuve) ============ -->
+<section class="call" id="appel" aria-labelledby="appel-titre">
+  <div class="narrow">
+    <div class="section-head">
+      <p class="label">L'appel complet</p>
+      <h2 id="appel-titre">Écoutez-le prendre une commande</h2>
+      <p class="lead">Un client qui hésite, change d'avis et demande une pizza qui n'est pas à la carte. Pizzeria fictive, appel réel, aucun montage.</p>
+    </div>
+
+    <!-- AUDIO : mettre le fichier de la 6ᵉ prise dans page/audio/prise-6.mp3 -->
+    <div class="player" id="player">
+      <button class="play" type="button" aria-label="Écouter l'appel" data-cta="audio">
+        <svg class="i-play" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.5-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z"/></svg>
+        <svg class="i-pause" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>
+      </button>
+      <div class="track">
+        <span class="track-title">Pizzeria Bella Notte, un soir de semaine</span>
+        <div class="bar" role="slider" aria-label="Position dans l'appel" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" tabindex="0">
+          <div class="bar-fill"></div>
+          <span class="bar-mark" style="left:21.5%" aria-hidden="true"></span>
+        </div>
+        <div class="track-meta"><span class="t-cur">0:00</span><span class="t-dur">1:42</span></div>
+      </div>
+      <audio id="audio" preload="metadata" src="audio/prise-6.mp3"></audio>
+    </div>
+    <p class="audio-missing">Fichier audio absent : ajoutez audio/prise-6.mp3.</p>
+
+    <ul class="moments">
+      <li><button type="button" data-seek="22">0:22</button><span>Le client change d'avis et demande du poulet. Il n'y en a pas : l'assistant propose aussitôt deux pizzas de la carte.</span></li>
+      <li><button type="button" data-seek="71">1:11</button><span>Question hors commande (« Vous prenez les tickets resto ? »), puis il revient au prénom tout seul.</span></li>
+      <li><button type="button" data-seek="83">1:23</button><span>Récapitulatif complet, puis le total juste : 31 €.</span></li>
+    </ul>
+
+
+    <details class="transcript">
+      <summary>Lire l'appel</summary>
+      <div class="lines">
+        <div class="line agent"><span class="who">Assistant</span><p>Pizzeria Bella Notte, bonsoir ! Ici l'assistant vocal de la pizzeria. C'est pour emporter, livrer ou réserver ?</p></div>
+        <div class="line"><span class="who">Client</span><p>Ouais, bonsoir, c'est pour une livraison.</p></div>
+        <div class="line agent"><span class="who">Assistant</span><p>Bonsoir ! Très bien, pour une livraison. Qu'est-ce que je vous mets ?</p></div>
+        <div class="line"><span class="who">Client</span><p>Euh, j'vais prendre une Margherita et une quatre fromages.</p></div>
+        <div class="line agent"><span class="who">Assistant</span><p>Très bien, une Margherita et une quatre fromages. Avec ceci ?</p></div>
+        <div class="line"><span class="who">Client</span><p>Alors, ah non, attendez. Euh, à la place de la Margherita, est-ce que vous avez pas un truc, euh, avec du poulet ?</p></div>
+        <div class="line agent hl"><span class="who">Assistant</span><p>Pas de poulet sur la carte, mais j'ai la Reine au jambon ou la Diavola au salami piquant.</p></div>
+        <div class="line"><span class="who">Client</span><p>Bon alors, ça sera, euh, la Diavola au salami piquant.</p></div>
+        <div class="line agent"><span class="who">Assistant</span><p>Parfait, une Diavola et une quatre fromages. Avec ceci ?</p></div>
+        <div class="line"><span class="who">Client</span><p>Euh, je voudrais aussi deux Coca.</p></div>
+        <div class="line agent"><span class="who">Assistant</span><p>Très bien, deux Coca. Des allergies à signaler ?</p></div>
+        <div class="line"><span class="who">Client</span><p>Euh, non, rien.</p></div>
+        <div class="line agent"><span class="who">Assistant</span><p>Parfait. C'est bien une livraison, vous m'avez dit. Quelle est votre adresse ?</p></div>
+        <div class="line"><span class="who">Client</span><p>Euh, oui, alors l'adresse, c'est 20 avenue de Paris à Vincennes.</p></div>
+        <div class="line agent"><span class="who">Assistant</span><p>C'est noté, vingt avenue de Paris à Vincennes. C'est dans notre zone, parfait. Vous souhaitez la livraison pour quelle heure ?</p></div>
+        <div class="line"><span class="who">Client</span><p>Eh bien, le plus tôt possible.</p></div>
+        <div class="line agent"><span class="who">Assistant</span><p>Très bien, comptez quarante minutes. Et c'est à quel prénom ?</p></div>
+        <div class="line"><span class="who">Client</span><p>Est-ce que vous prenez les tickets resto ?</p></div>
+        <div class="line agent hl"><span class="who">Assistant</span><p>Oui, on prend les tickets restaurant, la carte et les espèces. C'était à quel prénom, pour la commande ?</p></div>
+        <div class="line"><span class="who">Client</span><p>Euh, oui, alors, euh, au nom de Sofiane.</p></div>
+        <div class="line agent"><span class="who">Assistant</span><p>Parfait Sofiane. Je récapitule : une Diavola, une quatre fromages, deux Coca, en livraison au vingt avenue de Paris à Vincennes, pour dans quarante minutes. C'est bien ça ?</p></div>
+        <div class="line"><span class="who">Client</span><p>Ouais, c'est bon, merci.</p></div>
+        <div class="line agent hl"><span class="who">Assistant</span><p>Ça fera trente et un euros, à régler à la livraison. C'est noté, vous allez recevoir un SMS de confirmation. À tout à l'heure !</p></div>
+      </div>
+      <p class="fine">Transcription brute de l'appel, sans retouche. La Pizzeria Bella Notte est un restaurant fictif créé pour la démonstration ; l'adresse du client est une adresse publique.</p>
+    </details>
+
+    <!-- DÉMO EN DIRECT : le bloc reste caché tant que DEMO_AGENT_ID (dans le script en bas) est vide. -->
+    <div class="try" id="demo" hidden>
+      <div class="demo-card">
+        <div class="demo-text">
+          <p class="label">À vous de jouer</p>
+          <h3>Appelez-le vous-même, depuis cette page</h3>
+          <p>Commandez comme un client pressé : changez d'avis, demandez une pizza qui n'existe pas, coupez-lui la parole. Pizzeria fictive, 3 minutes maximum, rien n'est envoyé en cuisine.</p>
+        </div>
+        <button class="btn demo-btn" type="button" id="demo-btn" data-cta="demo">
+          <svg class="wa-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 15a3 3 0 0 0 3-3V6a3 3 0 1 0-6 0v6a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.92V21h2v-2.08A7 7 0 0 0 19 12h-2z"/></svg>
+          <span>Appeler la pizzeria</span>
+        </button>
+        <p class="demo-status" id="demo-status" role="status" aria-live="polite">Votre navigateur va demander l'accès au micro.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 3. CE QUE ÇA CHANGE ============ -->
+<section aria-labelledby="gains-titre">
+  <div class="wrap">
+    <div class="section-head">
+      <p class="label">Pour votre caisse</p>
+      <h2 id="gains-titre">Un appel qui sonne dans le vide, c'est une commande chez le voisin.</h2>
+    </div>
+    <ul class="gains">
+      <li>
+        <h3>Aucun appel perdu</h3>
+        <p>Il décroche à chaque appel, même quand plusieurs clients appellent en même temps et que vous avez les mains dans la pâte.</p>
+      </li>
+      <li>
+        <h3>Des commandes justes</h3>
+        <p>Il connaît votre carte, vos prix, vos horaires, votre zone de livraison et vos allergènes. Il récapitule et calcule le total.</p>
+      </li>
+      <li>
+        <h3>Il ne laisse jamais un client sans réponse</h3>
+        <p>Une pizza n'est pas à la carte ? Il propose aussitôt deux pizzas proches, comme vous l'avez entendu dans l'appel.</p>
+      </li>
+    </ul>
+  </div>
+</section>
+
+<!-- ============ 4. COMMENT ÇA MARCHE ============ -->
+<section aria-labelledby="etapes-titre" style="padding-top:0">
+  <div class="narrow">
+    <div class="section-head">
+      <p class="label">Installation</p>
+      <h2 id="etapes-titre">Rien à installer de votre côté</h2>
+    </div>
+    <ol class="steps">
+      <li><div><strong>Vous m'envoyez votre carte</strong><p>Une photo du menu, vos horaires et votre zone de livraison suffisent.</p></div></li>
+      <li><div><strong>Je règle l'assistant sur votre restaurant</strong><p>Vous l'appelez vous-même pour le tester avant de l'ouvrir aux clients. Comptez 48 h.</p></div></li><!-- À CONFIRMER : 48 h -->
+      <li><div><strong>Les commandes vous arrivent par SMS</strong><p>Le client reçoit aussi sa confirmation par SMS. Vous n'avez plus qu'à préparer.</p></div></li><!-- À CONFIRMER : SMS au restaurant et au client -->
+    </ol>
+    <p class="aside">Un client veut parler au patron ou a une réclamation ? L'assistant vous transfère l'appel.</p><!-- À CONFIRMER : transfert d'appel -->
+  </div>
+</section>
+
+<!-- ============ 5. TARIF ============ -->
+<section aria-labelledby="prix-titre" style="padding-top:0">
+  <div class="narrow">
+    <div class="price-card">
+      <p class="label" id="prix-titre">Tarif</p>
+      <p class="price">89 € <small>/ mois, à partir de</small></p>
+      <ul class="price-list">
+        <li>Sans engagement</li>
+        <li>Réglé sur votre carte, vos prix et vos horaires</li>
+        <li>Le prix exact dépend du nombre d'appels de votre restaurant</li>
+      </ul>
+      <p class="offer">Premier mois offert pour les 5 premiers restaurants.</p><!-- À CONFIRMER : offre de lancement -->
+      <a class="btn btn-wide" href="#rappel" data-cta="offer">Être rappelé</a>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 6. QUESTIONS ============ -->
+<section class="faq" aria-labelledby="faq-titre" style="padding-top:0">
+  <div class="narrow">
+    <div class="section-head"><h2 id="faq-titre">Vos questions</h2></div>
+    <details>
+      <summary>Mes clients sauront que c'est une IA ?</summary>
+      <p>Oui. Il se présente dès la première phrase comme l'assistant vocal du restaurant. La loi l'exige, et un client préfère un assistant qui décroche à un téléphone qui sonne dans le vide.</p>
+    </details>
+    <details>
+      <summary>Et s'il ne comprend pas ?</summary>
+      <p>Il fait répéter, comme vous le feriez. S'il reste bloqué, l'appel vous est transféré.</p><!-- À CONFIRMER : transfert -->
+    </details>
+    <details>
+      <summary>Je dois changer de numéro ?</summary>
+      <p>Non. Vous renvoyez vos appels vers l'assistant quand vous le décidez : seulement pendant le rush, ou toute la soirée.</p>
+    </details>
+    <details>
+      <summary>Et s'il se trompe dans une commande ?</summary>
+      <p>Il récapitule toujours la commande et le total avant de raccrocher, et le client confirme. Vous gardez aussi la trace de chaque commande.</p><!-- À CONFIRMER : trace = les SMS -->
+    </details>
+  </div>
+</section>
+
+<!-- ============ 7. FORMULAIRE ============ -->
+<section class="contact" id="rappel" aria-labelledby="rappel-titre">
+  <div class="narrow">
+    <div class="section-head">
+      <h2 id="rappel-titre">Laissez votre numéro, je vous rappelle</h2>
+      <p class="lead">Deux minutes au téléphone, à l'heure qui vous arrange, en dehors du service.</p>
+    </div>
+
+    <!-- FORMULAIRE : envoyé à la route Vercel api/rappel.js, qui t'envoie un e-mail via Resend. -->
+    <form class="form" id="form" action="/api/rappel" method="POST" novalidate>
+      <div class="field">
+        <label for="f-prenom">Prénom</label>
+        <input id="f-prenom" name="prenom" type="text" autocomplete="given-name" required>
+      </div>
+      <div class="field">
+        <label for="f-resto">Nom du restaurant</label>
+        <input id="f-resto" name="restaurant" type="text" autocomplete="organization" required>
+      </div>
+      <div class="field">
+        <label for="f-ville">Ville</label>
+        <input id="f-ville" name="ville" type="text" autocomplete="address-level2" placeholder="ex. Montreuil" required>
+      </div>
+      <div class="field">
+        <label for="f-tel">Téléphone</label>
+        <input id="f-tel" name="telephone" type="tel" inputmode="tel" autocomplete="tel" placeholder="06 12 34 56 78" required>
+      </div>
+      <input type="text" name="_gotcha" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px">
+      <div class="full">
+        <button class="btn btn-wide" type="submit" data-cta="closing">Être rappelé</button>
+      </div>
+      <p class="form-msg full" id="form-msg" role="status" aria-live="polite"></p>
+      <p class="reassure full">Votre numéro sert seulement à vous rappeler. Pas de démarchage, pas de revente.</p>
+      <p class="full">
+        <a class="link-quiet" href="https://wa.me/33658887730?text=Bonjour%20Adam%2C%20je%20g%C3%A8re%20une%20pizzeria%20et%20l%27assistant%20vocal%20m%27int%C3%A9resse." data-cta="whatsapp" target="_blank" rel="noopener">
+          <svg class="wa-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8s-.4-.1-.6.1-.7.8-.8 1-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.3-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.3.8 3.2.6a2.7 2.7 0 0 0 1.7-1.2 2.2 2.2 0 0 0 .2-1.2c-.1-.1-.3-.2-.5-.3z"/></svg>
+          Ou écrivez-moi sur WhatsApp
+        </a>
+      </p>
+    </form>
+
+    <div class="signature">
+      <!-- IMAGE: photo d'Adam, carrée, visage souriant, 112 x 112 px (remplace l'initiale) -->
+      <div class="avatar" aria-hidden="true">A</div>
+      <p><strong>Adam</strong>, Paris et petite couronne. Je peux passer vous montrer l'assistant au restaurant.</p>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>© 2026 Automatia</span>
+    <nav aria-label="Informations légales">
+      <a href="mentions-legales.html">Mentions légales</a>
+      <a href="confidentialite.html">Confidentialité</a>
+    </nav>
+  </div>
+</footer>
+
+<div class="sticky" id="sticky" aria-hidden="true">
+  <a class="btn btn-wide" href="#rappel" data-cta="sticky" tabindex="-1">Être rappelé (2 min)</a>
+</div>
+
+<script>
+/* ANALYTICS : point unique pour le pixel Meta. Tant que fbq n'existe pas, rien n'est envoyé.
+   Adam colle le code du pixel dans <head> ; les événements ci-dessous partent alors tout seuls. */
+function track(event, params, custom) {
+  // ANALYTICS: Meta pixel
+  if (typeof window.fbq === "function") {
+    window.fbq(custom ? "trackCustom" : "track", event, params || {});
+  }
+}
+
+/* Clics sur les boutons (savoir lequel convertit : hero, offer, sticky, closing, whatsapp) */
+document.querySelectorAll("[data-cta]").forEach(function (el) {
+  el.addEventListener("click", function () {
+    var where = el.getAttribute("data-cta");
+    if (where === "whatsapp") track("Contact", { content_name: "whatsapp" });
+    else track("ClicCTA", { position: where }, true);
+  });
+});
+
+/* ---------- Lecteur audio ---------- */
+(function () {
+  var player = document.getElementById("player");
+  var audio = document.getElementById("audio");
+  var btn = player.querySelector(".play");
+  var bar = player.querySelector(".bar");
+  var fill = player.querySelector(".bar-fill");
+  var mark = player.querySelector(".bar-mark");
+  var cur = player.querySelector(".t-cur");
+  var dur = player.querySelector(".t-dur");
+  var started = false, sent = { half: false, end: false };
+
+  function fmt(s) { s = Math.max(0, Math.floor(s || 0)); return Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0"); }
+
+  audio.addEventListener("error", function () { player.classList.add("is-missing"); });
+  audio.addEventListener("loadedmetadata", function () {
+    dur.textContent = fmt(audio.duration);
+    mark.style.left = (22 / audio.duration * 100) + "%";
+  });
+  audio.addEventListener("timeupdate", function () {
+    var p = audio.duration ? audio.currentTime / audio.duration : 0;
+    fill.style.width = (p * 100) + "%";
+    bar.setAttribute("aria-valuenow", Math.round(p * 100));
+    cur.textContent = fmt(audio.currentTime);
+    // ANALYTICS: écoute à moitié / jusqu'au bout = meilleur signal d'intérêt que le clic
+    if (p >= 0.5 && !sent.half) { sent.half = true; track("EcouteMoitie", {}, true); }
+  });
+  audio.addEventListener("ended", function () {
+    player.classList.remove("is-playing");
+    if (!sent.end) { sent.end = true; track("EcouteComplete", {}, true); }
+  });
+  audio.addEventListener("pause", function () { player.classList.remove("is-playing"); btn.setAttribute("aria-label", "Écouter l'appel"); });
+  audio.addEventListener("play", function () {
+    player.classList.add("is-playing"); btn.setAttribute("aria-label", "Mettre en pause");
+    if (!started) { started = true; track("ViewContent", { content_name: "appel-demo" }); }
+  });
+
+  btn.addEventListener("click", function () { audio.paused ? audio.play() : audio.pause(); });
+  function seekTo(sec) { audio.currentTime = sec; audio.play(); }
+  bar.addEventListener("click", function (e) {
+    if (!audio.duration) return;
+    var r = bar.getBoundingClientRect();
+    audio.currentTime = (e.clientX - r.left) / r.width * audio.duration;
+  });
+  bar.addEventListener("keydown", function (e) {
+    if (e.key === "ArrowRight") audio.currentTime = Math.min(audio.duration || 0, audio.currentTime + 5);
+    if (e.key === "ArrowLeft") audio.currentTime = Math.max(0, audio.currentTime - 5);
+  });
+  document.querySelectorAll("[data-seek]").forEach(function (b) {
+    b.addEventListener("click", function () { seekTo(Number(b.getAttribute("data-seek"))); });
+  });
+})();
+
+/* ---------- Barre fixe : visible une fois le premier écran passé, cachée sur le formulaire ---------- */
+(function () {
+  var sticky = document.getElementById("sticky");
+  var hero = document.querySelector(".hero");
+  var form = document.getElementById("rappel");
+  if (!("IntersectionObserver" in window)) return;
+  var heroOut = false, formIn = false;
+  function update() { sticky.classList.toggle("show", heroOut && !formIn); }
+  new IntersectionObserver(function (e) { heroOut = !e[0].isIntersecting; update(); }).observe(hero);
+  new IntersectionObserver(function (e) { formIn = e[0].isIntersecting; update(); }).observe(form);
+})();
+
+/* ---------- Formulaire ---------- */
+(function () {
+  var form = document.getElementById("form");
+  var msg = document.getElementById("form-msg");
+  form.addEventListener("submit", function (e) {
+    e.preventDefault();
+    msg.className = "form-msg full";
+    var missing = Array.prototype.filter.call(form.querySelectorAll("[required]"), function (i) { return !i.value.trim(); });
+    if (missing.length) {
+      msg.textContent = "Il manque : " + missing.map(function (i) { return form.querySelector('label[for="' + i.id + '"]').textContent.toLowerCase(); }).join(", ") + ".";
+      msg.classList.add("err"); missing[0].focus(); return;
+    }
+    var tel = form.telephone.value.replace(/[\s.\-]/g, "");
+    if (!/^(\+33|0033|0)[1-9]\d{8}$/.test(tel)) {
+      msg.textContent = "Ce numéro ne ressemble pas à un numéro français. Exemple : 06 12 34 56 78.";
+      msg.classList.add("err"); form.telephone.focus(); return;
+    }
+    if (location.protocol === "file:") {
+      msg.textContent = "Page ouverte en local : l'envoi ne marche qu'une fois la page en ligne sur Vercel.";
+      msg.classList.add("err"); return;
+    }
+    var btn = form.querySelector("button[type=submit]");
+    btn.disabled = true; btn.textContent = "Envoi…";
+    var payload = {};
+    new FormData(form).forEach(function (v, k) { payload[k] = v; });
+    fetch("/api/rappel", { method: "POST", body: JSON.stringify(payload), headers: { "Content-Type": "application/json", Accept: "application/json" } })
+      .then(function (r) {
+        if (!r.ok) throw new Error();
+        // ANALYTICS: la conversion principale du test T1
+        track("Lead", { content_name: "rappel", city: form.ville.value.trim() });
+        form.reset();
+        msg.textContent = "C'est noté. Je vous rappelle aujourd'hui ou demain, en dehors du service.";
+        msg.classList.add("ok");
+      })
+      .catch(function () {
+        msg.textContent = "L'envoi n'a pas marché. Réessayez, ou écrivez-moi sur WhatsApp.";
+        msg.classList.add("err");
+      })
+      .finally(function () { btn.disabled = false; btn.textContent = "Être rappelé"; });
+  });
+})();
+</script>
+
+<!-- ---------- Démo en direct (agent ElevenLabs public) ----------
+     DEMO_AGENT_ID : l'ID de l'agent de démo (pas une clé secrète). Vide = bloc caché.
+     Dans ElevenLabs, sur cet agent : authentification désactivée, durée max d'appel 180 s. -->
+<script type="module">
+const DEMO_AGENT_ID = "";
+const MAX_SECONDS = 180;
+
+const box = document.getElementById("demo");
+if (DEMO_AGENT_ID) {
+  box.hidden = false;
+  const btn = document.getElementById("demo-btn");
+  const label = btn.querySelector("span");
+  const status = document.getElementById("demo-status");
+  let convo = null, timer = null, left = MAX_SECONDS;
+
+  const fmt = (s) => Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0");
+  function reset(text) {
+    clearInterval(timer); timer = null; convo = null; left = MAX_SECONDS;
+    btn.classList.remove("is-live"); btn.disabled = false; label.textContent = "Appeler la pizzeria";
+    status.textContent = text;
+  }
+
+  btn.addEventListener("click", async () => {
+    if (convo) { await convo.endSession(); return; }
+    btn.disabled = true; status.textContent = "Connexion…";
+    try {
+      await navigator.mediaDevices.getUserMedia({ audio: true });
+      const { Conversation } = await import("https://esm.sh/@elevenlabs/client");
+      convo = await Conversation.startSession({
+        agentId: DEMO_AGENT_ID,
+        onConnect: () => {
+          btn.disabled = false; btn.classList.add("is-live"); label.textContent = "Raccrocher";
+          // ANALYTICS: démo lancée = signal d'intérêt fort
+          if (typeof track === "function") track("DemoLive", {}, true);
+          timer = setInterval(() => {
+            left -= 1; status.textContent = "En ligne · " + fmt(left) + " restantes";
+            if (left <= 0 && convo) convo.endSession();
+          }, 1000);
+        },
+        onModeChange: ({ mode }) => {
+          if (left > 0) status.textContent = (mode === "speaking" ? "Il parle" : "Il vous écoute") + " · " + fmt(left) + " restantes";
+        },
+        onDisconnect: () => reset("Appel terminé. Convaincu ? Laissez votre numéro plus bas."),
+        onError: () => reset("La connexion a coupé. Réessayez dans un instant."),
+      });
+    } catch (e) {
+      reset(e && e.name === "NotAllowedError"
+        ? "Le micro est bloqué. Autorisez-le dans votre navigateur, puis réessayez."
+        : "La démo ne répond pas pour l'instant. Écoutez l'appel enregistré ci-dessus.");
+    }
+  });
+}
+</script>
+</body>
+</html>
