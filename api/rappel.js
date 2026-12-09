@@ -3,8 +3,7 @@
 // Variables d'environnement (à mettre dans Vercel > Settings > Environment Variables, jamais dans le code) :
 //   RESEND_API_KEY  : la clé API Resend
 //   RAPPEL_TO       : ton adresse e-mail, qui reçoit les demandes
-//   RAPPEL_FROM     : facultatif. Par défaut "Pizzeria T1 <onboarding@resend.dev>"
-//                     (onboarding@resend.dev n'envoie qu'à l'adresse du compte Resend ; un domaine vérifié lève cette limite)
+//   RAPPEL_FROM     : facultatif. Par défaut "Automatia <contact@prepnotes.app>" (domaine vérifié dans Resend)
 
 const MAX = { prenom: 60, restaurant: 120, ville: 80, telephone: 25 };
 
@@ -56,7 +55,7 @@ module.exports = async function handler(req, res) {
       method: "POST",
       headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
       body: JSON.stringify({
-        from: process.env.RAPPEL_FROM || "Pizzeria T1 <onboarding@resend.dev>",
+        from: process.env.RAPPEL_FROM || "Automatia <contact@prepnotes.app>",
         to: [to],
         subject: sujet,
         html,
