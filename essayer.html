@@ -227,6 +227,7 @@ btn.addEventListener("click", async () => {
     const { Conversation } = await import("https://esm.sh/@elevenlabs/client");
     convo = await Conversation.startSession({
       agentId: AGENT_ID,
+      connectionType: "websocket", // envoie l'Origin : requis par l'allowlist
       dynamicVariables: vars,
       onConnect: () => {
         btn.disabled = false; btn.classList.add("is-live"); label.textContent = "Raccrocher";
