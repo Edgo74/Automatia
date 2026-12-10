@@ -363,7 +363,7 @@ footer nav { display: flex; gap: 1.25rem; }
         <p class="sub">Un assistant vocal décroche pour votre pizzeria, prend la commande, répond aux questions et vous l'envoie. Vous restez au four.</p>
         <div class="hero-actions">
           <a class="btn" href="#rappel" data-cta="hero">Être rappelé (2 min)</a>
-          <p class="hero-proof"><span class="pulse" aria-hidden="true"></span><span>Ne nous croyez pas : <a href="#appel" data-cta="ecouter">écoutez un vrai appel</a> (1 min 40).</span></p>
+          <p class="hero-proof"><span class="pulse" aria-hidden="true"></span><span>Ne nous croyez pas : <a href="#appel" data-cta="ecouter">écoutez un vrai appel</a> (1 min 40) ou <a href="#demo" data-cta="hero-demo">parlez-lui vous-même</a>.</span></p>
         </div>
       </div>
 
@@ -422,6 +422,22 @@ footer nav { display: flex; gap: 1.25rem; }
     </div>
     <p class="audio-missing">Fichier audio absent : ajoutez audio/prise-6.mp3.</p>
 
+    <!-- DÉMO EN DIRECT : le bloc reste caché tant que DEMO_AGENT_ID (dans le script en bas) est vide. -->
+    <div class="try" id="demo" hidden>
+      <div class="demo-card">
+        <div class="demo-text">
+          <p class="label">À vous de jouer</p>
+          <h3>Appelez-le vous-même, depuis cette page</h3>
+          <p>Commandez comme un client pressé : changez d'avis, demandez une pizza qui n'existe pas, coupez-lui la parole. Pizzeria fictive, 2 minutes maximum, rien n'est envoyé en cuisine.</p>
+        </div>
+        <button class="btn demo-btn" type="button" id="demo-btn" data-cta="demo">
+          <svg class="wa-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 15a3 3 0 0 0 3-3V6a3 3 0 1 0-6 0v6a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.92V21h2v-2.08A7 7 0 0 0 19 12h-2z"/></svg>
+          <span>Appeler la pizzeria</span>
+        </button>
+        <p class="demo-status" id="demo-status" role="status" aria-live="polite">Votre navigateur va demander l'accès au micro.</p>
+      </div>
+    </div>
+
     <ul class="moments">
       <li><button type="button" data-seek="22">0:22</button><span>Le client change d'avis et demande du poulet. Il n'y en a pas : l'assistant propose aussitôt deux pizzas de la carte.</span></li>
       <li><button type="button" data-seek="71">1:11</button><span>Question hors commande (« Vous prenez les tickets resto ? »), puis il revient au prénom tout seul.</span></li>
@@ -459,21 +475,6 @@ footer nav { display: flex; gap: 1.25rem; }
       <p class="fine">Transcription brute de l'appel, sans retouche. La Pizzeria Bella Notte est un restaurant fictif créé pour la démonstration ; l'adresse du client est une adresse publique.</p>
     </details>
 
-    <!-- DÉMO EN DIRECT : le bloc reste caché tant que DEMO_AGENT_ID (dans le script en bas) est vide. -->
-    <div class="try" id="demo" hidden>
-      <div class="demo-card">
-        <div class="demo-text">
-          <p class="label">À vous de jouer</p>
-          <h3>Appelez-le vous-même, depuis cette page</h3>
-          <p>Commandez comme un client pressé : changez d'avis, demandez une pizza qui n'existe pas, coupez-lui la parole. Pizzeria fictive, 2 minutes maximum, rien n'est envoyé en cuisine.</p>
-        </div>
-        <button class="btn demo-btn" type="button" id="demo-btn" data-cta="demo">
-          <svg class="wa-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 15a3 3 0 0 0 3-3V6a3 3 0 1 0-6 0v6a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.92V21h2v-2.08A7 7 0 0 0 19 12h-2z"/></svg>
-          <span>Appeler la pizzeria</span>
-        </button>
-        <p class="demo-status" id="demo-status" role="status" aria-live="polite">Votre navigateur va demander l'accès au micro.</p>
-      </div>
-    </div>
   </div>
 </section>
 
