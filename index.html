@@ -779,6 +779,7 @@ if (DEMO_AGENT_ID) {
       const { Conversation } = await import("https://esm.sh/@elevenlabs/client");
       convo = await Conversation.startSession({
         agentId: DEMO_AGENT_ID,
+        connectionType: "websocket", // la connexion WebSocket envoie l'adresse du site (Origin) : nécessaire pour l'allowlist
         onConnect: () => {
           btn.disabled = false; btn.classList.add("is-live"); label.textContent = "Raccrocher";
           // ANALYTICS: démo lancée = signal d'intérêt fort
