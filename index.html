@@ -791,8 +791,8 @@ if (DEMO_AGENT_ID) {
         onModeChange: ({ mode }) => {
           if (left > 0) status.textContent = (mode === "speaking" ? "Il parle" : "Il vous écoute") + " · " + fmt(left) + " restantes";
         },
-        onDisconnect: () => reset("Appel terminé. Convaincu ? Laissez votre numéro plus bas."),
-        onError: () => reset("La connexion a coupé. Réessayez dans un instant."),
+        onDisconnect: (d) => { console.warn("[démo] fin d'appel", d); reset("Appel terminé. Convaincu ? Laissez votre numéro plus bas."); },
+        onError: (m, ctx) => { console.error("[démo] erreur", m, ctx); reset("La connexion a coupé. Réessayez dans un instant."); },
       });
     } catch (e) {
       reset(e && e.name === "NotAllowedError"
